@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plano Monetizar - Controle de Gastos, Festas e Metas</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; padding-bottom: 40px; }
+    header {
+      background: #1e293b; padding: 14px 16px; border-bottom: 1px solid #334155;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .logo { font-size: 1.2rem; font-weight: bold; color: #34d399; }
+    .btn-pix {
+      background: linear-gradient(135deg, #8b5cf6, #ec4899); color: #fff;
+      border: none; padding: 9px 15px; border-radius: 20px; font-weight: bold;
+      font-size: 0.85rem; cursor: pointer;
+    }
+    .container { max-width: 900px; margin: 0 auto; padding: 16px; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 16px; padding-bottom: 4px; }
+    .tab {
+      background: #1e293b; color: #94a3b8; border: 1px solid #334155;
+      padding: 8px 14px; border-radius: 10px; font-weight: bold; font-size: 0.85rem;
+      white-space: nowrap; cursor: pointer;
+    }
+    .tab.active { background: #10b981; color: #064e3b; border-color: #10b981; }
+    .box {
+      background: #1e293b; border: 1px solid #334155; border-radius: 12px;
+      padding: 16px; margin-bottom: 16px;
+    }
+    .budget-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    input, select {
+      background: #0f172a; border: 1px solid #334155; color: #fff;
+      padding: 10px; border-radius: 8px; font-size: 0.95rem; width: 100%;
+    }
+    .budget-row input { width: 140px; }
+    .btn {
+      background: #10b981; color: #064e3b; border: none; padding: 10px 16px;
+      border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 0.9rem;
+    }
+    .btn-blue { background: #3b82f6; color: #fff; }
+    .bar-bg {
+      width: 100%; height: 14px; background: #0f172a; border-radius: 10px;
+      overflow: hidden; display: flex; margin: 12px 0 6px; border: 1px solid #334155;
+    }
+    .bar-red { background: #ef4444; height: 100%; transition: 0.3s; }
+    .bar-yellow { background: #f59e0b; height: 100%; transition: 0.3s; }
+    .grid-cards {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px;
+    }
+    .card {
+      background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 14px;
+    }
+    .card small { color: #94a3b8; display: block; margin-bottom: 4px; font-size: 0.8rem; }
+    .card strong { font-size: 1.25rem; }
+    .c-red { color: #f87171; }
+    .c-yellow { color: #fbbf24; }
+    .c-blue { color: #60a5fa; }
+    .c-green { color: #34d399; }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.82rem; color: #94a3b8; margin-bottom: 4px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .status-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .st-opt {
+      background: #0f172a; border: 1px solid #334155; color: #94a3b8;
+      padding: 10px; border-radius: 8px; text-align: center; font-weight: bold;
+      font-size: 0.85rem; cursor: pointer;
+    }
+    .st-opt.sel-plan { border-color: #f59e0b; color: #fde68a; background: rgba(245,158,11,0.15); }
+    .st-opt.sel-spent { border-color: #ef4444; color: #fca5a5; background: rgba(239,68,68,0.15); }
+    .item {
+      background: #0f172a; border: 1px solid #334155; border-radius: 10px;
+      padding: 12px; margin-top: 10px; display: flex; justify-content: space-between;
+      align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .tag {
+      padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: bold;
+      border: none; cursor: pointer;
+    }
+    .tag-spent { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .tag-plan { background: rgba(245,158,11,0.2); color: #fde68a; }
+    .del-btn {
+      background: transparent; border: 1px solid #334155; color: #94a3b8;
+      padding: 4px 9px; border-radius: 6px; cursor: pointer;
+    }
+    .sim-box {
+      background: #0f172a; border: 1px dashed #8b5cf6; padding: 12px;
+      border-radius: 8px; margin-top: 10px; font-size: 0.88rem;
+    }
+    /* Modal LivePix */
+    .modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 999;
+    }
+    .modal.open { display: flex; }
+    .modal-content {
+      background: #1e293b; border: 1px solid #334155; border-radius: 14px;
+      width: 100%; max-width: 420px; overflow: hidden;
+    }
+    .modal-top {
+      padding: 12px 16px; background: #0f172a; display: flex;
+      justify-content: space-between; align-items: center;
+    }
+    iframe { width: 100%; height: 350px; border: none; background: #fff; display: block; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">💰 Plano Monetizar</div>
+    <button class="btn-pix" onclick="abrirPix()">💜 Doar LivePix</button>
+  </header>
+
+  <div class="container">
+    <div class="tabs">
+      <button class="tab active" onclick="mudarAba('all', this)">📊 Tudo</button>
+      <button class="tab" onclick="mudarAba('Festa', this)">🎉 Festa</button>
+      <button class="tab" onclick="mudarAba('Futuro', this)">🚀 Futuro</button>
+      <button class="tab" onclick="mudarAba('Casa', this)">🏠 Dia a Dia</button>
+    </div>
+
+    <!-- Orçamento -->
+    <div class="box">
+      <strong>🎯 Quanto dinheiro você tem (Orçamento do Plano):</strong>
+      <div class="budget-row">
+        <input type="number" id="orcamentoInput" placeholder="Ex: 1000" step="0.01">
+        <button class="btn btn-blue" onclick="salvarOrcamento()">Definir</button>
+      </div>
+      <div class="bar-bg">
+        <div class="bar-red" id="barraGasto" style="width:0%"></div>
+        <div class="bar-yellow" id="barraFuturo" style="width:0%"></div>
+      </div>
+      <small id="textoBarra" style="color:#94a3b8;">Defina um valor acima para acompanhar o limite</small>
+    </div>
+
+    <!-- Resumo -->
+    <div class="grid-cards">
+      <div class="card">
+        <small>💸 Já Gastei</small>
+        <strong class="c-red" id="valGasto">R$ 0,00</strong>
+      </div>
+      <div class="card">
+        <small>⏳ Vou Gastar</small>
+        <strong class="c-yellow" id="valFuturo">R$ 0,00</strong>
+      </div>
+      <div class="card">
+        <small>🧾 Total Geral</small>
+        <strong class="c-blue" id="valTotal">R$ 0,00</strong>
+      </div>
+      <div class="card">
+        <small>💵 Quanto Sobra</small>
+        <strong class="c-green" id="valSobra">R$ 0,00</strong>
+      </div>
+    </div>
+
+    <!-- Adicionar Gasto -->
+    <div class="box">
+      <h3 style="margin-bottom:12px;">➕ Adicionar Gasto</h3>
+      <div class="field">
+        <label>Nome do gasto (Ex: Bolo, Salgados, Celular...)</label>
+        <input type="text" id="descInput" placeholder="Digite aqui...">
+      </div>
+      <div class="row-2 field">
+        <div>
+          <label>Valor (R$)</label>
+          <input type="number" id="valorInput" step="0.01" placeholder="0,00">
+        </div>
+        <div>
+          <label>Categoria</label>
+          <select id="catInput">
+            <option value="Festa">🎉 Festa</option>
+            <option value="Futuro">🚀 Futuro</option>
+            <option value="Casa">🏠 Dia a Dia</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Situação</label>
+        <div class="status-btns">
+          <div class="st-opt sel-plan" id="optPlan" onclick="escolherStatus('planned')">⏳ Vou Gastar</div>
+          <div class="st-opt" id="optSpent" onclick="escolherStatus('spent')">✅ Já Gastei</div>
+        </div>
+      </div>
+      <button class="btn" style="width:100%; margin-top:6px;" onclick="adicionar()">Salvar Gasto</button>
+    </div>
+
+    <!-- Simulador -->
+    <div class="box">
+      <h3 style="margin-bottom:8px;">🔮 Quanto guardar por mês?</h3>
+      <div class="row-2">
+        <div class="field">
+          <label>Em quantos meses?</label>
+          <input type="number" id="mesesInput" value="3" min="1" oninput="atualizarTela()">
+        </div>
+        <div class="field">
+          <label>Falta pagar</label>
+          <input type="text" id="faltaDisplay" disabled value="R$ 0,00">
+        </div>
+      </div>
+      <div class="sim-box" id="simTexto">Adicione algo em "Vou Gastar" para calcular.</div>
+    </div>
+
+    <!-- Lista -->
+    <div class="box">
+      <h3>📋 Lista de Gastos</h3>
+      <div id="listaGastos"></div>
+    </div>
+  </div>
+
+  <!-- Modal LivePix -->
+  <div class="modal" id="modalPix" onclick="if(event.target===this)fecharPix()">
+    <div class="modal-content">
+      <div class="modal-top">
+        <strong>💜 Apoiar o Plano Monetizar via LivePix</strong>
+        <button onclick="fecharPix()" style="background:none;border:none;color:#fff;font-size:1.4rem;cursor:pointer;">&times;</button>
+      </div>
+      <iframe src="https://widget.livepix.gg/embed/60ca5b53-6255-432b-9842-cafb3214d7eb"></iframe>
+      <div style="padding:10px;text-align:center;background:#0f172a;">
+        <a href="https://widget.livepix.gg/embed/60ca5b53-6255-432b-9842-cafb3214d7eb" target="_blank" style="color:#c4b5fd;font-size:0.85rem;">
+          Abrir LivePix em nova aba ↗
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var gastos = [];
+    var orcamentos = { all: 0, Festa: 0, Futuro: 0, Casa: 0 };
+    var abaAtual = 'all';
+    var statusAtual = 'planned';
+
+    try {
+      var gSalvos = localStorage.getItem('pm_gastos_v1');
+      var oSalvos = localStorage.getItem('pm_orc_v1');
+      if (gSalvos) gastos = JSON.parse(gSalvos);
+      if (oSalvos) orcamentos = JSON.parse(oSalvos);
+    } catch (e) {}
+
+    function salvarDados() {
+      try {
+        localStorage.setItem('pm_gastos_v1', JSON.stringify(gastos));
+        localStorage.setItem('pm_orc_v1', JSON.stringify(orcamentos));
+      } catch (e) {}
+    }
+
+    function moeda(v) {
+      return 'R$ ' + Number(v || 0).toFixed(2).replace('.', ',');
+    }
+
+    function mudarAba(aba, el) {
+      abaAtual = aba;
+      var botoes = document.querySelectorAll('.tab');
+      for (var i = 0; i < botoes.length; i++) botoes[i].classList.remove('active');
+      el.classList.add('active');
+      if (aba !== 'all') document.getElementById('catInput').value = aba;
+      document.getElementById('orcamentoInput').value = orcamentos[abaAtual] || '';
+      atualizarTela();
+    }
+
+    function escolherStatus(st) {
+      statusAtual = st;
+      document.getElementById('optPlan').className = 'st-opt' + (st === 'planned' ? ' sel-plan' : '');
+      document.getElementById('optSpent').className = 'st-opt' + (st === 'spent' ? ' sel-spent' : '');
+    }
+
+    function salvarOrcamento() {
+      orcamentos[abaAtual] = parseFloat(document.getElementById('orcamentoInput').value) || 0;
+      salvarDados();
+      atualizarTela();
+    }
+
+    function adicionar() {
+      var desc = document.getElementById('descInput').value.trim();
+      var val = parseFloat(document.getElementById('valorInput').value);
+      var cat = document.getElementById('catInput').value;
+      if (!desc || isNaN(val) || val <= 0) {
+        alert('Preencha o nome e um valor maior que zero.');
+        return;
+      }
+      gastos.unshift({ id: Date.now(), desc: desc, val: val, cat: cat, st: statusAtual });
+      document.getElementById('descInput').value = '';
+      document.getElementById('valorInput').value = '';
+      salvarDados();
+      atualizarTela();
+    }
+
+    function trocarStatus(id) {
+      for (var i = 0; i < gastos.length; i++) {
+        if (gastos[i].id === id) {
+          gastos[i].st = gastos[i].st === 'spent' ? 'planned' : 'spent';
+          break;
+        }
+      }
+      salvarDados();
+      atualizarTela();
+    }
+
+    function apagar(id) {
+      gastos = gastos.filter(function(item) { return item.id !== id; });
+      salvarDados();
+      atualizarTela();
+    }
+
+    function atualizarTela() {
+      var filtrados = abaAtual === 'all' ? gastos : gastos.filter(function(x) { return x.cat === abaAtual; });
+      var gasto = 0, futuro = 0;
+
+      for (var i = 0; i < filtrados.length; i++) {
+        if (filtrados[i].st === 'spent') gasto += filtrados[i].val;
+        else futuro += filtrados[i].val;
+      }
+
+      var total = gasto + futuro;
+      var orc = orcamentos[abaAtual] || 0;
+      var sobra = orc - total;
+
+      document.getElementById('valGasto').textContent = moeda(gasto);
+      document.getElementById('valFuturo').textContent = moeda(futuro);
+      document.getElementById('valTotal').textContent = moeda(total);
+
+      var sobraEl = document.getElementById('valSobra');
+      if (orc > 0) {
+        sobraEl.textContent = moeda(sobra);
+        sobraEl.style.color = sobra < 0 ? '#f87171' : '#34d399';
+        var pGasto = Math.min(100, (gasto / orc) * 100);
+        var pFuturo = Math.min(100 - pGasto, (futuro / orc) * 100);
+        document.getElementById('barraGasto').style.width = pGasto + '%';
+        document.getElementById('barraFuturo').style.width = pFuturo + '%';
+        document.getElementById('textoBarra').textContent = sobra < 0
+          ? '⚠️ Passou ' + moeda(Math.abs(sobra)) + ' do orçamento!'
+          : '✅ Dentro do limite de ' + moeda(orc);
+      } else {
+        sobraEl.textContent = 'Defina acima';
+        sobraEl.style.color = '#94a3b8';
+        document.getElementById('barraGasto').style.width = '0%';
+        document.getElementById('barraFuturo').style.width = '0%';
+        document.getElementById('textoBarra').textContent = 'Defina um valor acima para acompanhar o limite';
+      }
+
+      // Simulador
+      var meses = Math.max(1, parseInt(document.getElementById('mesesInput').value) || 1);
+      document.getElementById('faltaDisplay').value = moeda(futuro);
+      if (futuro <= 0) {
+        document.getElementById('simTexto').innerHTML = 'Nenhum gasto futuro pendente nesta aba! 🎉';
+      } else {
+        document.getElementById('simTexto').innerHTML =
+          'Guarde <strong>' + moeda(futuro / meses) + ' por mês</strong> durante ' + meses + ' mês(es) para pagar tudo.';
+      }
+
+      // Lista
+      var listaEl = document.getElementById('listaGastos');
+      if (filtrados.length === 0) {
+        listaEl.innerHTML = '<p style="color:#94a3b8;margin-top:12px;font-size:0.9rem;">Nenhum gasto cadastrado ainda.</p>';
+        return;
+      }
+
+      var html = '';
+      for (var j = 0; j < filtrados.length; j++) {
+        var it = filtrados[j];
+        var pago = it.st === 'spent';
+        html += '<div class="item">' +
+          '<div><strong>' + it.desc.replace(/</g, '&lt;') + '</strong><br><small style="color:#94a3b8;">' + it.cat + '</small></div>' +
+          '<div style="display:flex;align-items:center;gap:8px;">' +
+            '<strong style="color:' + (pago ? '#f87171' : '#fbbf24') + '">' + moeda(it.val) + '</strong>' +
+            '<button class="tag ' + (pago ? 'tag-spent' : 'tag-plan') + '" onclick="trocarStatus(' + it.id + ')">' + (pago ? '✅ Já Gastei' : '⏳ Vou Gastar') + '</button>' +
+            '<button class="del-btn" onclick="apagar(' + it.id + ')">✕</button>' +
+          '</div>' +
+        '</div>';
+      }
+      listaEl.innerHTML = html;
+    }
+
+    function abrirPix() { document.getElementById('modalPix').classList.add('open'); }
+    function fecharPix() { document.getElementById('modalPix').classList.remove('open'); }
+
+    atualizarTela();
+  </script>
+</body>
+</html>
